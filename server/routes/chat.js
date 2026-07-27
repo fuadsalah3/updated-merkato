@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { chat } from '../controllers/chatController.js';
-import auth from '../middleware/auth.js';
+import optionalAuth from '../middleware/optionalAuth.js';
 
 const router = Router();
 
-router.post('/', auth, chat);
+router.post('/', optionalAuth, chat);
 
 export default router;
