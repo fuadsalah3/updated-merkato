@@ -1,0 +1,16 @@
+-- Run this in Supabase SQL Editor: https://supabase.com/dashboard/project/ylbfsroncsyrsryhlcls/sql
+
+-- First, make sure the schema is set up by running database.sql first
+-- Then run this to seed products:
+
+INSERT INTO products (name, price, original_price, category, stock, rating, review_count, badge, description, image, colors) VALUES
+('Aurora Wireless Headphones', 4200, 5500, 'Electronics', 18, 4.8, 342, 'Best Seller', 'Studio-grade 40mm drivers, 60h battery, adaptive noise cancellation. Crafted from recycled aluminum and vegan leather.', 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80', '["#131326","#a855f7","#22d3ee"]'),
+('Nova Smart Watch Series X', 7800, 9200, 'Electronics', 12, 4.9, 128, 'New', 'AMOLED always-on display, ECG, blood-oxygen, 7-day battery, titanium chassis. Your health, beautifully tracked.', 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80', '["#131326","#a855f7","#fbbf24"]'),
+('Lumen Desk Lamp Pro', 1900, 2400, 'Home', 32, 4.7, 89, 'Eco', 'Adaptive circadian lighting, touch + voice control, 25000-hour LED. Designed by artisans in Stockholm.', 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800&q=80', '["#ffffff","#131326","#f59e0b"]'),
+('Atlas Leather Backpack', 3500, 4500, 'Fashion', 0, 4.6, 56, 'Sold Out', 'Full-grain Ethiopian leather, hand-stitched, padded laptop sleeve. Lifetime craftsmanship guarantee.', 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80', '["#5a3a1f","#131326","#7e22ce"]'),
+('Echo Smart Home Hub', 6200, 7500, 'Electronics', 9, 4.5, 210, 'Limited', 'Matter and Thread compatible, edge-AI voice, 360 room-aware audio. The brain of your connected home.', 'https://images.unsplash.com/photo-1558089687-f282ffcbc126?w=800&q=80', '["#ffffff","#131326"]'),
+('Stride Runner Pro', 2800, 3400, 'Shoes', 24, 4.7, 178, 'Hot', 'Carbon-plated midsole, recycled mesh upper, responsive foam. Built for marathoners, loved by walkers.', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80', '["#ec4899","#06b6d4","#131326"]'),
+('Solace Ceramic Pour-Over', 850, 1100, 'Home', 40, 4.9, 412, 'Best Seller', 'Hand-thrown porcelain cone, double-walled borosilicate server. Cafe-quality extraction at home.', 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80', '["#f4f4fb","#131326"]'),
+('Orbit Mechanical Keyboard', 5400, 6800, 'Electronics', 15, 4.8, 95, 'New', '75% layout, hot-swap switches, gasket mount, RGB per-key. Brushed aluminum case, PBT keycaps.', 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&q=80', '["#131326","#a855f7","#f59e0b"]'),
+('Vermilion Silk Scarf', 1200, 1500, 'Fashion', 22, 4.6, 34, 'Handmade', '100% mulberry silk, hand-rolled hem, naturally dyed. A wearable piece of art, made in Addis Ababa.', 'https://images.unsplash.com/photo-1601924994987-69e26d50dc26?w=800&q=80', '["#e11d48","#f59e0b","#06b6d4"]'),
+('Heritage Coffee Tote', 750, 950, 'Fashion', 60, 4.8, 73, 'Handmade', 'Hand-woven Ethiopian cotton, leather handles, internal pocket. Carries your day, ethically made.', 'https://images.unsplash.com/photo-1591561954557-26941169b49e?w=800&q=80', '["#d97706","#7e22ce","#131326"]');
