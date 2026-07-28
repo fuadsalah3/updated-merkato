@@ -155,23 +155,6 @@ io.on('connection', (socket) => {
   });
 });
 
-// Helper function to emit events with role-based filtering
-const emitWithFilter = (event, data) => {
-  if (event === 'order:created' || event === 'order:updated') {
-    io.sockets.sockets.forEach((socket) => {
-      if (socket.userRole === 'admin') {
-        socket.emit(event, data);
-      } else if (socket.userId && data.user && String(data.user) === String(socket.userId)) {
-        socket.emit(event, data);
-      }
-    });
-  } else {
-    io.emit(event, data);
-  }
-};
-
-io.emitFiltered = emitWithFilter;
-
 const isVercel = !!process.env.VERCEL;
 
 if (!isVercel) {
@@ -186,8 +169,27 @@ if (!isVercel) {
   };
   start();
 } else {
-  cleanupCancelledOrders();
+  cleanupCancelledOrders().catch(() => {});
 }
+
+const ioEmitFiltered = (event, data) => {
+  try {
+    if (!io || !io.sockets) return;
+    if (event === 'order:created' || event === 'order:updated') {
+      io.sockets.sockets.forEach((socket) => {
+        if (socket.userRole === 'admin') {
+          socket.emit(event, data);
+        } else if (socket.userId && data.user && String(data.user) === String(socket.userId)) {
+          socket.emit(event, data);
+        }
+      });
+    } else {
+      io.emit(event, data);
+    }
+  } catch {}
+};
+
+io.emitFiltered = ioEmitFiltered;
 
 export { io };
 export default app;
