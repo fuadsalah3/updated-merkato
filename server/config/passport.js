@@ -1,75 +1,81 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
-import User from '../models/User.js';
+import { supabase, generateUUID } from '../config/supabase.js';
 
-// Only configure Google OAuth if credentials are provided
 if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  const callbackURL = process.env.GOOGLE_CALLBACK_URL || '/api/auth/google/callback';
+
   passport.use(
     new GoogleStrategy(
       {
         clientID: process.env.GOOGLE_CLIENT_ID,
         clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        callbackURL: process.env.GOOGLE_CALLBACK_URL || 'http://localhost:5000/api/auth/google/callback',
+        callbackURL,
       },
       async (accessToken, refreshToken, profile, done) => {
         try {
-          // Check if user already exists with this Google ID
-          let user = await User.findOne({ googleId: profile.id });
+          const { data: existingUser } = await supabase
+            .from('users')
+            .select('*')
+            .eq('google_id', profile.id)
+            .single();
 
-          if (user) {
-            // User exists, return user
-            return done(null, user);
+          if (existingUser) {
+            return done(null, existingUser);
           }
 
-          // Check if user exists with this email (from regular registration)
-          user = await User.findOne({ email: profile.emails[0].value });
+          const { data: emailUser } = await supabase
+            .from('users')
+            .select('*')
+            .eq('email', profile.emails[0].value)
+            .single();
 
-          if (user) {
-            // Link Google account to existing user
-            user.googleId = profile.id;
-            user.provider = 'google';
-            user.avatar = profile.photos[0]?.value;
-            await user.save();
-            return done(null, user);
+          if (emailUser) {
+            const { data: updated, error } = await supabase
+              .from('users')
+              .update({
+                google_id: profile.id,
+                provider: 'google',
+                avatar: profile.photos[0]?.value || emailUser.avatar,
+              })
+              .eq('id', emailUser.id)
+              .select('*')
+              .single();
+
+            if (error) throw error;
+            return done(null, updated);
           }
 
-          // Create new user
-          user = await User.create({
-            googleId: profile.id,
-            name: profile.displayName,
-            email: profile.emails[0].value,
-            avatar: profile.photos[0]?.value,
-            provider: 'google',
-            role: 'customer',
-          });
+          const { data: newUser, error: createError } = await supabase
+            .from('users')
+            .insert({
+              id: generateUUID(),
+              google_id: profile.id,
+              name: profile.displayName,
+              email: profile.emails[0].value,
+              avatar: profile.photos[0]?.value,
+              provider: 'google',
+              role: 'customer',
+            })
+            .select('*')
+            .single();
 
-          return done(null, user);
+          if (createError) throw createError;
+          return done(null, newUser);
         } catch (error) {
           return done(error, null);
         }
       }
     )
   );
-
-  // Serialize user for session
-  passport.serializeUser((user, done) => {
-    done(null, user.id);
-  });
-
-  // Deserialize user from session
-  passport.deserializeUser(async (id, done) => {
-    try {
-      const user = await User.findById(id);
-      done(null, user);
-    } catch (error) {
-      done(error, null);
-    }
-  });
-
-  console.log('✓ Google OAuth configured');
-} else {
-  console.log('⚠ Google OAuth not configured (missing credentials in .env)');
-  console.log('  Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable Google login');
 }
+
+passport.serializeUser((user, done) => {
+  done(null, user);
+});
+
+passport.deserializeUser((user, done) => {
+  done(null, user);
+});
 
 export default passport;
