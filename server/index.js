@@ -172,16 +172,22 @@ const emitWithFilter = (event, data) => {
 
 io.emitFiltered = emitWithFilter;
 
-const start = async () => {
-  httpServer.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-    console.log(`Socket.IO ready for real-time updates`);
-    
-    cleanupCancelledOrders();
-    setInterval(cleanupCancelledOrders, 6 * 60 * 60 * 1000);
-  });
-};
+const isVercel = !!process.env.VERCEL;
 
-start();
+if (!isVercel) {
+  const start = async () => {
+    httpServer.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+      console.log(`Socket.IO ready for real-time updates`);
+
+      cleanupCancelledOrders();
+      setInterval(cleanupCancelledOrders, 6 * 60 * 60 * 1000);
+    });
+  };
+  start();
+} else {
+  cleanupCancelledOrders();
+}
 
 export { io };
+export default app;

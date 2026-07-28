@@ -204,7 +204,7 @@ const Auth = () => {
           </div>
 
           <button
-            onClick={() => window.location.href = 'http://localhost:5000/api/auth/google'}
+            onClick={() => window.location.href = `${window.location.origin}/api/auth/google`}
             type="button"
             className="w-full h-12 rounded-xl border border-ink-200 dark:border-ink-700 bg-white dark:bg-ink-900 hover:bg-ink-50 dark:hover:bg-ink-800 font-semibold text-sm transition-colors flex items-center justify-center gap-2"
           >

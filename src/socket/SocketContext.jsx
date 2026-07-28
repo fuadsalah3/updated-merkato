@@ -16,55 +16,57 @@ export const SocketProvider = ({ children }) => {
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
-    // Get JWT token from localStorage
     const token = localStorage.getItem('merkato_token');
 
-    // Auto-detect Socket URL based on hostname
     const getSocketUrl = () => {
+      if (import.meta.env.VITE_SOCKET_URL) {
+        return import.meta.env.VITE_SOCKET_URL;
+      }
+
       const hostname = window.location.hostname;
-      
-      // If accessing from localhost, use localhost backend
+
       if (hostname === 'localhost' || hostname === '127.0.0.1') {
         return 'http://localhost:5000';
       }
-      
-      // If accessing from network IP, use same IP for backend
+
       return `http://${hostname}:5000`;
     };
 
-    // Initialize socket connection with authentication
-    const socketInstance = io(getSocketUrl(), {
-      transports: ['websocket', 'polling'],
-      reconnection: true,
-      reconnectionDelay: 1000,
-      reconnectionAttempts: 5,
-      upgrade: true,
-      rememberUpgrade: true,
-      auth: {
-        token: token || null, // Send token for authentication
-      },
-    });
+    try {
+      const socketInstance = io(getSocketUrl(), {
+        transports: ['websocket', 'polling'],
+        reconnection: true,
+        reconnectionDelay: 1000,
+        reconnectionAttempts: 3,
+        upgrade: true,
+        rememberUpgrade: true,
+        timeout: 5000,
+        auth: {
+          token: token || null,
+        },
+      });
 
-    socketInstance.on('connect', () => {
-      console.log('✓ Socket.IO connected');
-      setConnected(true);
-    });
+      socketInstance.on('connect', () => {
+        setConnected(true);
+      });
 
-    socketInstance.on('disconnect', () => {
-      console.log('✗ Socket.IO disconnected');
+      socketInstance.on('disconnect', () => {
+        setConnected(false);
+      });
+
+      socketInstance.on('connect_error', () => {
+        setConnected(false);
+      });
+
+      setSocket(socketInstance);
+
+      return () => {
+        socketInstance.disconnect();
+      };
+    } catch {
+      setSocket(null);
       setConnected(false);
-    });
-
-    socketInstance.on('connect_error', (error) => {
-      console.error('Socket.IO connection error:', error.message);
-    });
-
-    setSocket(socketInstance);
-
-    // Cleanup on unmount
-    return () => {
-      socketInstance.disconnect();
-    };
+    }
   }, []);
 
   return (
